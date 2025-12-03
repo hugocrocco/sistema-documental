@@ -1,0 +1,6 @@
+target/
+uploads/
+documentos/
+*.log
+*.tmp
+.DS_Store

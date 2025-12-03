@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Sistema de Gestión Documental Técnico</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<header>
+    <h1>Sistema de Gestión Documental Técnico</h1>
+    <p>BT Puma · Humboldt · Control de manuales, planos y certificados</p>
+</header>
+
+<div class="page">
+
+    <!-- FILA SUPERIOR: DEVOLVER + BUSCAR -->
+    <div class="grid">
+
+        <!-- Retornar Documento -->
+        <section class="card">
+            <h2>Retornar documento</h2>
+            <p class="sub">Ingresa el código de voucher que está en el papel dejado en la bodega.</p>
+
+            <div class="fila-form">
+                <div>
+                    <label for="inputVoucher">Código de voucher</label>
+                    <input type="text" id="inputVoucher" placeholder="Ej: VCH-AB1234" />
+                </div>
+                <div style="align-self: flex-end;">
+                    <button type="button" class="btn-primario" onclick="devolverDocumento()">
+                        ↩︎ Devolver documento
+                    </button>
+                </div>
+            </div>
+
+            <div id="mensajeDevolucion" class="mensaje"></div>
+        </section>
+
+        <!-- Buscar Documento -->
+        <section class="card">
+            <h2>Buscar documento</h2>
+            <p class="sub">Filtra por nombre, código, barco, tipo, etc.</p>
+
+            <div class="fila-form">
+                <div>
+                    <label for="inputBuscar">Texto de búsqueda</label>
+                    <input type="search" id="inputBuscar" placeholder="Ej: IGG, IOPP, C32..." />
+                </div>
+            </div>
+            <div class="fila-form">
+                <button type="button" class="btn-primario" onclick="buscarDocumentos()">🔍 Buscar</button>
+                <button type="button" class="btn-secundario" onclick="cargarDocumentos()">Ver todos</button>
+            </div>
+            <div id="mensajeBusqueda" class="mensaje"></div>
+        </section>
+    </div>
+
+    <!-- LISTA DE DOCUMENTOS -->
+    <section class="card">
+        <h2>Lista de documentos</h2>
+        <p class="sub">Vista general de todos los documentos de la bodega.</p>
+        <div id="documentosContainer"></div>
+        <div id="mensajeVoucher" class="mensaje"></div>
+    </section>
+
+    <!-- DOCUMENTOS RETIRADOS -->
+    <section class="card">
+        <h2>Documentos retirados</h2>
+        <p class="sub">Historial de documentos que actualmente no están en la bodega.</p>
+        <div id="retirosContainer"></div>
+    </section>
+
+    <!-- HISTORIAL DE UN DOCUMENTO -->
+    <section class="card">
+        <h2>Historial del documento</h2>
+        <p class="sub">Últimas acciones del documento seleccionado (retiros / descargas).</p>
+        <div id="historialContainer"></div>
+    </section>
+</div>
+
+<!-- Aquí cargas TODO el JavaScript -->
+<script src="js/app.js"></script>
+</body>
+</html>

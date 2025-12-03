@@ -1,0 +1,405 @@
+/* Archivo styles.css restaurado.
+   Aquí debe ir únicamente código CSS.
+   (El JavaScript fue eliminado porque rompía los estilos) */
+:root {
+    --color-primario: #1b4b7a;
+    --color-secundario: #f5f7fb;
+    --color-ok: #1a7f37;
+    --color-error: #c0392b;
+    --borde-suave: 8px;
+    --color-digital-si-bg: #e7f6ec;
+    --color-digital-si-text: #1a7f37;
+    --color-digital-no-bg: #fdecea;
+    --color-digital-no-text: #c0392b;
+    --color-digital-btn-bg: #fff9db;
+    --color-digital-btn-border: #f1c40f;
+}
+
+/* Reset básico */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #eef2f7;
+    color: #333;
+}
+
+/* HEADER */
+header {
+    background: var(--color-primario);
+    color: white;
+    padding: 16px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+}
+
+header p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+/* LAYOUT GENERAL */
+.page {
+    max-width: 1300px;
+    margin: 20px auto 32px;
+    padding: 0 16px 32px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+}
+
+@media (max-width: 900px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* TARJETAS */
+.card {
+    background: white;
+    border-radius: var(--borde-suave);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 14px 18px 18px;
+    margin-bottom: 16px;
+}
+
+.card h2 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    color: #222;
+}
+
+.card p.sub {
+    margin: 0 0 8px;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* FORMULARIOS Y CAMPOS */
+.fila-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 4px;
+}
+
+label {
+    font-size: 0.8rem;
+    color: #444;
+    display: block;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="file"],
+textarea {
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid #ccd2e3;
+    font-size: 0.85rem;
+    width: 100%;
+    max-width: 260px;
+    color: #000;
+    background-color: #fff;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #999;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 60px;
+}
+
+/* BOTONES */
+button {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+button.btn-primario {
+    background: var(--color-primario);
+    color: white;
+}
+
+button.btn-primario:hover {
+    background: #15385a;
+}
+
+button.btn-secundario {
+    background: #ecf0f6;
+    color: #333;
+}
+
+button.btn-secundario:hover {
+    background: #dde3f0;
+}
+
+button.btn-digital {
+    background: var(--color-digital-btn-bg);
+    border: 1px solid var(--color-digital-btn-border);
+    color: #8a6d00;
+}
+
+/* TABLAS */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 6px;
+}
+
+thead {
+    background: var(--color-secundario);
+}
+
+th, td {
+    padding: 5px 6px;
+    border-bottom: 1px solid #e1e4f0;
+    text-align: left;
+}
+
+th {
+    font-weight: 600;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+/* BADGES */
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-disponible {
+    background: #e7f6ec;
+    color: #1a7f37;
+}
+
+.badge-retirado {
+    background: #fdecea;
+    color: #c0392b;
+}
+
+/* BADGES DIGITAL SI/NO */
+.badge-digital-si {
+    background: var(--color-digital-si-bg);
+    color: var(--color-digital-si-text);
+}
+
+.badge-digital-no {
+    background: var(--color-digital-no-bg);
+    color: var(--color-digital-no-text);
+}
+
+/* MENSAJES */
+.mensaje {
+    margin-top: 6px;
+    font-size: 0.8rem;
+}
+
+.mensaje.ok {
+    color: var(--color-ok);
+}
+
+.mensaje.error {
+    color: var(--color-error);
+}
+
+/* Acciones en la tabla: botones en cuadricula 2x2, pegados a la derecha */
+.acciones-tabla {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.acciones-tabla .btn,
+.acciones-tabla button,
+.acciones-tabla label {
+    flex: 1 1 48%;
+    margin: 0;
+    white-space: normal;
+    text-align: center;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+}
+
+/* Celdas de información del documento (nombre, descripción, tipo) */
+.doc-cell {
+    max-width: 185px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.doc-title {
+    font-weight: 600;
+}
+
+.doc-meta {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.doc-tipo {
+    font-weight: 500;
+}
+
+/* Columnas compactas para selección e ID */
+th:nth-child(1),
+td:nth-child(1) {
+    width: 40px;
+    text-align: center;
+}
+
+th:nth-child(2),
+td:nth-child(2) {
+    width: 60px;
+}
+
+.texto-sin-registros {
+    font-size: 0.8rem;
+    color: #777;
+    margin-top: 4px;
+}
+
+.chip-id {
+    font-size: 0.7rem;
+    opacity: 0.7;
+}
+
+/* Ajuste distribución columnas tabla documentos:
+   Usamos anchos fijos para que no se “coma” el espacio de las demás columnas.
+*/
+#tabla-documentos {
+    table-layout: fixed;
+}
+
+/* --- Ajustes finos tabla de documentos -------------------------- */
+/* Altura de las filas de la lista de documentos */
+#tabla-documentos tbody tr {
+    height: 100px;              /* antes ~130px */
+    vertical-align: middle;     /* centra el contenido en la celda */
+}
+
+/* Un poquito menos de relleno por si acaso */
+#tabla-documentos th,
+#tabla-documentos td {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+#tabla-documentos th,
+#tabla-documentos td {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+/* Columna 3: Código  -> 150px */
+#tabla-documentos thead th:nth-child(3),
+#tabla-documentos tbody td:nth-child(3) {
+    width: 150px;
+    max-width: 150px;
+}
+
+/* Columna 4: Nombre -> 185px (forzar que no crezca más) */
+#tabla-documentos thead th:nth-child(4),
+#tabla-documentos tbody td:nth-child(4) {
+    width: 185px !important;
+    max-width: 185px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+/* Columna 5: Barco -> 100px */
+#tabla-documentos thead th:nth-child(5),
+#tabla-documentos tbody td:nth-child(5) {
+    width: 100px;
+    max-width: 100px;
+}
+
+/* Columna 6: Ubicación -> 200px */
+#tabla-documentos thead th:nth-child(6),
+#tabla-documentos tbody td:nth-child(6) {
+    width: 200px;
+    max-width: 200px;
+}
+
+/* ==== Distribución de columnas para la tabla de documentos ==== */
+
+#documentosContainer .tabla-documentos {
+  table-layout: fixed;
+  width: 100%;
+}
+
+#documentosContainer .tabla-documentos tbody tr {
+  height: 100px; /* antes 130px */
+}
+
+#documentosContainer .tabla-documentos th,
+#documentosContainer .tabla-documentos td {
+  padding: 4px 6px;
+  vertical-align: middle;
+}
+
+/* Código: 150px */
+#documentosContainer .tabla-documentos th.col-codigo,
+#documentosContainer .tabla-documentos td.col-codigo {
+  width: 150px;
+}
+
+/* Nombre: 185px, el texto se adapta al espacio */
+#documentosContainer .tabla-documentos th.col-nombre,
+#documentosContainer .tabla-documentos td.col-nombre {
+  width: 185px;
+  max-width: 185px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Barco: 100px */
+#documentosContainer .tabla-documentos th.col-barco,
+#documentosContainer .tabla-documentos td.col-barco {
+  width: 100px;
+}
+
+/* Ubicación: 200px */
+#documentosContainer .tabla-documentos th.col-ubicacion,
+#documentosContainer .tabla-documentos td.col-ubicacion {
+  width: 200px;
+}
+
+/* Acciones: espacio fijo para los botones */
+#documentosContainer .tabla-documentos th.col-acciones,
+#documentosContainer .tabla-documentos td.col-acciones {
+  width: 260px;
+}
