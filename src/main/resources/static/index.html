@@ -52,6 +52,21 @@
                 <button type="button" class="btn-primario" onclick="buscarDocumentos()">🔍 Buscar</button>
                 <button type="button" class="btn-secundario" onclick="cargarDocumentos()">Ver todos</button>
             </div>
+            <div class="filtros-tipo">
+                <strong>Filtrar por tipo:</strong>
+                <label>
+                    <input type="checkbox" id="filtroTipoManual" checked>
+                    Manuales
+                </label>
+                <label>
+                    <input type="checkbox" id="filtroTipoPlano" checked>
+                    Planos
+                </label>
+                <label>
+                    <input type="checkbox" id="filtroTipoCertificado" checked>
+                    Certificados
+                </label>
+            </div>
             <div id="mensajeBusqueda" class="mensaje"></div>
         </section>
     </div>
@@ -59,7 +74,7 @@
     <!-- LISTA DE DOCUMENTOS -->
     <section class="card">
         <h2>Lista de documentos</h2>
-        <p class="sub">Vista general de todos los documentos de la bodega.</p>
+        <p class="sub">Vista general de los documentos de la bodega. Usa el buscador y los filtros por tipo para acotar la lista.</p>
         <div id="documentosContainer"></div>
         <div id="mensajeVoucher" class="mensaje"></div>
     </section>

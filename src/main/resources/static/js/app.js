@@ -5,6 +5,10 @@ const BASE_PATH = ""; // mismo backend (Spring Boot en localhost:8080)
 // ========== CARRITO DE DOCUMENTOS ==========
 let carritoDocumentos = new Set();
 
+// 🔹 Nuevo: array donde guardamos lo que viene del backend
+let documentosOriginales = [];
+
+// ================== UTIL CARRITO ==================
 function actualizarResumenCarrito() {
     const resumen = document.getElementById("resumenCarrito");
     if (!resumen) return;
@@ -94,6 +98,38 @@ function cerrarVisor() {
     }
 }
 
+// ================== FILTROS ==================
+function aplicarFiltrosYRender() {
+    // Si aún no hay datos cargados, no hacemos nada raro
+    if (!Array.isArray(documentosOriginales) || documentosOriginales.length === 0) {
+        renderTablaDocumentos([]);
+        return;
+    }
+
+    let filtrados = [...documentosOriginales];
+
+    // Leer checkboxes de tipo
+    const cbManual = document.getElementById("filtroTipoManual");
+    const cbPlano = document.getElementById("filtroTipoPlano");
+    const cbCert = document.getElementById("filtroTipoCertificado");
+
+    const tiposSeleccionados = [];
+    if (cbManual && cbManual.checked) tiposSeleccionados.push("MANUAL");
+    if (cbPlano && cbPlano.checked) tiposSeleccionados.push("PLANO");
+    if (cbCert && cbCert.checked) tiposSeleccionados.push("CERTIFICADO");
+
+    // Si hay tipos marcados, filtramos; si ninguno marcado, mostramos todo
+    if (tiposSeleccionados.length > 0) {
+        filtrados = filtrados.filter(doc => {
+            if (!doc.tipo) return false;
+            const tipoUpper = doc.tipo.toString().toUpperCase();
+            return tiposSeleccionados.some(t => tipoUpper.includes(t));
+        });
+    }
+
+    renderTablaDocumentos(filtrados);
+}
+
 // ---------- RENDER TABLA DE DOCUMENTOS ----------
 function renderTablaDocumentos(documentos) {
     const cont = document.getElementById("documentosContainer");
@@ -139,6 +175,7 @@ function renderTablaDocumentos(documentos) {
         const estado = doc.estadoDocumento || "DESCONOCIDO";
         const esDisponible = estado === "DISPONIBLE";
         const tieneDigital = !!doc.rutaDigital;
+        const tipoDoc = doc.tipo || "";
 
         const enCarrito = carritoDocumentos.has(doc.id);
         if (!esDisponible && enCarrito) {
@@ -159,7 +196,12 @@ function renderTablaDocumentos(documentos) {
                 </td>
                 <td class="col-id"><span class="chip-id">#${doc.id}</span></td>
                 <td class="col-codigo">${doc.codigo || ""}</td>
-                <td class="col-nombre">${doc.nombre || ""}</td>
+                <td class="col-nombre">
+                    <div class="doc-nombre-principal">${doc.nombre || ""}</div>
+                    <div class="doc-tipo-secundario">
+                        ${tipoDoc ? "(" + tipoDoc + ")" : ""}
+                    </div>
+                </td>
                 <td class="col-barco">${doc.barco || ""}</td>
                 <td class="col-ubicacion">${doc.ubicacion || ""}</td>
                 <td class="col-estado">
@@ -183,7 +225,7 @@ function renderTablaDocumentos(documentos) {
                                 onclick="generarVoucherDesdeUI(${doc.id})"
                                 ${esDisponible ? "" : "disabled"}
                             >
-                                Retirar / Voucher
+                                📄 Retirar / Voucher
                             </button>
 
                             ${tieneDigital ? `
@@ -197,7 +239,7 @@ function renderTablaDocumentos(documentos) {
                             ` : ""}
                         </div>
 
-                        <!-- Línea media -->
+                        <!-- Línea media: Subir digital + Historial en la misma fila -->
                         <div class="acciones-linea-media">
                             <input type="file" id="file-doc-${doc.id}">
                             <button 
@@ -205,18 +247,14 @@ function renderTablaDocumentos(documentos) {
                                 class="btn-secundario"
                                 onclick="subirDigital(${doc.id})"
                             >
-                                Subir digital
+                                📄⬆️ Subir digital
                             </button>
-                        </div>
-
-                        <!-- Línea inferior -->
-                        <div class="acciones-linea-inferior">
                             <button 
                                 type="button"
                                 class="btn-secundario"
                                 onclick="verHistorial(${doc.id})"
                             >
-                                Historial
+                                🕒 Historial
                             </button>
                         </div>
 
@@ -291,6 +329,7 @@ function renderTablaRetiros(retiros) {
 
     cont.innerHTML = html;
 }
+
 // ================== CARGAR DOCUMENTOS ==================
 async function cargarDocumentos() {
     const cont = document.getElementById("documentosContainer");
@@ -310,7 +349,9 @@ async function cargarDocumentos() {
         }
 
         const data = await resp.json();
-        renderTablaDocumentos(data);
+        // Guardamos dataset original y aplicamos filtros
+        documentosOriginales = data;
+        aplicarFiltrosYRender();
     } catch (err) {
         console.error(err);
         cont.innerHTML = "<p class='texto-sin-registros'>Error de conexión con el servidor.</p>";
@@ -340,10 +381,14 @@ async function buscarDocumentos() {
         }
 
         const data = await resp.json();
+
+        // Ahora la búsqueda también respeta los filtros
+        documentosOriginales = data;
+
         if (data.length === 0) {
             cont.innerHTML = "<p class='texto-sin-registros'>No se encontraron documentos para ese criterio.</p>";
         } else {
-            renderTablaDocumentos(data);
+            aplicarFiltrosYRender();
             msgBusqueda.textContent = `Se encontraron ${data.length} documento(s).`;
             msgBusqueda.className = "mensaje ok";
         }
@@ -732,10 +777,18 @@ async function verHistorial(idDocumento) {
     }
 }
 
-
-
 // ================== INICIO ==================
 window.addEventListener("DOMContentLoaded", () => {
+    // Cargar datos
     cargarDocumentos();
     cargarRetiros();
+
+    // Conectar filtros de tipo a la función aplicarFiltrosYRender
+    const idsFiltros = ["filtroTipoManual", "filtroTipoPlano", "filtroTipoCertificado"];
+    idsFiltros.forEach(id => {
+        const cb = document.getElementById(id);
+        if (cb) {
+            cb.addEventListener("change", aplicarFiltrosYRender);
+        }
+    });
 });
