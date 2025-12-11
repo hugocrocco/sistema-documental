@@ -231,6 +231,28 @@ tr:last-child td {
     color: var(--color-error);
 }
 
+/* Mensaje global flotante arriba de la página */
+.mensaje-global {
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    display: none;
+}
+
+.mensaje-global.ok {
+    display: block;
+    background: #e7f6ec;
+    color: var(--color-ok);
+    border: 1px solid #b7e1c4;
+}
+
+.mensaje-global.error {
+    display: block;
+    background: #fdecea;
+    color: var(--color-error);
+    border: 1px solid #f5b5af;
+}
 /* Acciones en la tabla: botones en cuadricula 2x2, pegados a la derecha */
 .acciones-tabla {
     display: flex;

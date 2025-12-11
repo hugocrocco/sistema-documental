@@ -1,3 +1,5 @@
+console.log(">>> app.js SE EJECUTÓ");
+
 // ================== CONFIG ==================
 
 const BASE_PATH = ""; // mismo backend (Spring Boot en localhost:8080)
@@ -5,8 +7,40 @@ const BASE_PATH = ""; // mismo backend (Spring Boot en localhost:8080)
 // ========== CARRITO DE DOCUMENTOS ==========
 let carritoDocumentos = new Set();
 
+// Control de cantidad de documentos visibles en la tabla principal
+let listaDocumentosCompleta = [];
+let mostrandoSoloPrimeros = true;
+const LIMITE_DOCUMENTOS_INICIAL = 10;
+
 // 🔹 Nuevo: array donde guardamos lo que viene del backend
 let documentosOriginales = [];
+
+// Orden actual de la tabla
+let ordenColumna = null;    // "id", "codigo", "nombre", "barco", "ubicacion", "estado", "digital"
+let ordenDireccion = "asc"; // "asc" | "desc"
+
+// ================== MENSAJE GLOBAL ==================
+function mostrarMensajeGlobal(texto, tipo = "ok") {
+    const box = document.getElementById("mensajeGlobal");
+    if (!box) return;
+
+    if (!texto) {
+        box.style.display = "none";
+        box.textContent = "";
+        box.className = "mensaje-global";
+        return;
+    }
+
+    box.textContent = texto;
+    box.className = "mensaje-global " + (tipo === "error" ? "error" : "ok");
+    box.style.display = "block";
+
+    // Se oculta solo después de 5 segundos
+    clearTimeout(mostrarMensajeGlobal._timeout);
+    mostrarMensajeGlobal._timeout = setTimeout(() => {
+        box.style.display = "none";
+    }, 5000);
+}
 
 // ================== UTIL CARRITO ==================
 function actualizarResumenCarrito() {
@@ -98,6 +132,18 @@ function cerrarVisor() {
     }
 }
 
+// ================== ORDENAMIENTO ==================
+function ordenarTabla(columna) {
+    if (ordenColumna === columna) {
+        // Si se vuelve a hacer click, alternamos asc/desc
+        ordenDireccion = (ordenDireccion === "asc") ? "desc" : "asc";
+    } else {
+        ordenColumna = columna;
+        ordenDireccion = "asc";
+    }
+    aplicarFiltrosYRender();
+}
+
 // ================== FILTROS ==================
 function aplicarFiltrosYRender() {
     // Si aún no hay datos cargados, no hacemos nada raro
@@ -127,6 +173,54 @@ function aplicarFiltrosYRender() {
         });
     }
 
+    // Ordenar según la columna elegida
+    if (ordenColumna) {
+        filtrados.sort((a, b) => {
+            let va, vb;
+
+            switch (ordenColumna) {
+                case "id":
+                    va = a.id;
+                    vb = b.id;
+                    break;
+                case "codigo":
+                    va = a.codigo || "";
+                    vb = b.codigo || "";
+                    break;
+                case "nombre":
+                    va = a.nombre || "";
+                    vb = b.nombre || "";
+                    break;
+                case "barco":
+                    va = a.barco || "";
+                    vb = b.barco || "";
+                    break;
+                case "ubicacion":
+                    va = a.ubicacion || "";
+                    vb = b.ubicacion || "";
+                    break;
+                case "estado":
+                    va = a.estadoDocumento || "";
+                    vb = b.estadoDocumento || "";
+                    break;
+                case "digital":
+                    va = a.rutaDigital ? 1 : 0;
+                    vb = b.rutaDigital ? 1 : 0;
+                    break;
+                default:
+                    va = "";
+                    vb = "";
+            }
+
+            if (typeof va === "string") va = va.toUpperCase();
+            if (typeof vb === "string") vb = vb.toUpperCase();
+
+            if (va < vb) return ordenDireccion === "asc" ? -1 : 1;
+            if (va > vb) return ordenDireccion === "asc" ? 1 : -1;
+            return 0;
+        });
+    }
+
     renderTablaDocumentos(filtrados);
 }
 
@@ -135,11 +229,19 @@ function renderTablaDocumentos(documentos) {
     const cont = document.getElementById("documentosContainer");
     if (!cont) return;
 
-    if (!documentos || documentos.length === 0) {
+    // Guardamos siempre la lista completa (por si luego queremos "ver todos")
+    listaDocumentosCompleta = Array.isArray(documentos) ? documentos : [];
+
+    if (!listaDocumentosCompleta.length) {
         cont.innerHTML = "<p class='texto-sin-registros'>No hay documentos disponibles.</p>";
         actualizarResumenCarrito();
         return;
     }
+
+    // Decidimos si mostramos solo los primeros N o todos
+    const docsParaMostrar = mostrandoSoloPrimeros
+        ? listaDocumentosCompleta.slice(0, LIMITE_DOCUMENTOS_INICIAL)
+        : listaDocumentosCompleta;
 
     let html = `
         <div class="barra-docs" style="margin-bottom:8px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -153,25 +255,54 @@ function renderTablaDocumentos(documentos) {
             <button type="button" class="btn-secundario" onclick="vaciarCarrito()">
                 Vaciar carrito
             </button>
+    `;
+
+    // 🔹 Botón Ver todos / Mostrar solo primeros en la barra superior
+    if (listaDocumentosCompleta.length > LIMITE_DOCUMENTOS_INICIAL) {
+        const restantes = listaDocumentosCompleta.length - LIMITE_DOCUMENTOS_INICIAL;
+        if (mostrandoSoloPrimeros) {
+            html += `
+                <button type="button" class="btn-secundario" style="margin-left:auto;" onclick="verTodosLosDocumentos()">
+                    Ver todos los ${listaDocumentosCompleta.length} documentos (+${restantes})
+                </button>
+            `;
+        } else {
+            html += `
+                <button type="button" class="btn-secundario" style="margin-left:auto;" onclick="verSoloPrimeros()">
+                    Mostrar solo los primeros ${LIMITE_DOCUMENTOS_INICIAL}
+                </button>
+            `;
+        }
+        html += `<span id="resumenCarrito" class="texto-sin-registros"></span>`;
+    } else {
+        html += `
             <span id="resumenCarrito" class="texto-sin-registros" style="margin-left:auto;"></span>
-        </div>
+        `;
+    }
+
+    const cls = (col) => {
+        if (ordenColumna !== col) return "sortable";
+        return "sortable " + (ordenDireccion === "asc" ? "sorted-asc" : "sorted-desc");
+    };
+
+    html += `</div>
         <table class="tabla-documentos">
             <thead>
                 <tr>
                     <th class="col-sel">Sel.</th>
-                    <th class="col-id">ID</th>
-                    <th class="col-codigo">Código</th>
-                    <th class="col-nombre">Nombre</th>
-                    <th class="col-barco">Barco</th>
-                    <th class="col-ubicacion">Ubicación</th>
-                    <th class="col-estado">Estado</th>
-                    <th class="col-digital">Digital</th>
+                    <th class="col-id ${cls("id")}" onclick="ordenarTabla('id')">ID</th>
+                    <th class="col-codigo ${cls("codigo")}" onclick="ordenarTabla('codigo')">Código</th>
+                    <th class="col-nombre ${cls("nombre")}" onclick="ordenarTabla('nombre')">Nombre</th>
+                    <th class="col-barco ${cls("barco")}" onclick="ordenarTabla('barco')">Barco</th>
+                    <th class="col-ubicacion ${cls("ubicacion")}" onclick="ordenarTabla('ubicacion')">Ubicación</th>
+                    <th class="col-estado ${cls("estado")}" onclick="ordenarTabla('estado')">Estado</th>
+                    <th class="col-digital ${cls("digital")}" onclick="ordenarTabla('digital')">Digital</th>
                     <th class="col-acciones">Acciones</th>
                 </tr>
             </thead>
-            <tbody>    `;
+            <tbody>`;
 
-    documentos.forEach(doc => {
+    docsParaMostrar.forEach(doc => {
         const estado = doc.estadoDocumento || "DESCONOCIDO";
         const esDisponible = estado === "DISPONIBLE";
         const tieneDigital = !!doc.rutaDigital;
@@ -349,8 +480,8 @@ async function cargarDocumentos() {
         }
 
         const data = await resp.json();
-        // Guardamos dataset original y aplicamos filtros
         documentosOriginales = data;
+        mostrandoSoloPrimeros = true;
         aplicarFiltrosYRender();
     } catch (err) {
         console.error(err);
@@ -382,12 +513,12 @@ async function buscarDocumentos() {
 
         const data = await resp.json();
 
-        // Ahora la búsqueda también respeta los filtros
         documentosOriginales = data;
 
         if (data.length === 0) {
             cont.innerHTML = "<p class='texto-sin-registros'>No se encontraron documentos para ese criterio.</p>";
         } else {
+            mostrandoSoloPrimeros = true;
             aplicarFiltrosYRender();
             msgBusqueda.textContent = `Se encontraron ${data.length} documento(s).`;
             msgBusqueda.className = "mensaje ok";
@@ -419,7 +550,8 @@ async function generarVoucherDesdeUI(idDocumento) {
         });
 
         if (!resp.ok) {
-            alert("Error al generar el voucher de retiro.");
+            console.error("Error al generar voucher, status:", resp.status);
+            mostrarMensajeGlobal("Error al generar el voucher de retiro.", "error");
             return;
         }
 
@@ -435,11 +567,13 @@ async function generarVoucherDesdeUI(idDocumento) {
             msgVoucher.className = "mensaje ok";
         }
 
+        mostrarMensajeGlobal(`Voucher generado correctamente para el documento #${idDocumento}.`, "ok");
+
         await cargarDocumentos();
         await cargarRetiros();
     } catch (err) {
         console.error(err);
-        alert("Error de conexión con el servidor al generar el voucher.");
+        mostrarMensajeGlobal("Error de conexión con el servidor al generar el voucher.", "error");
     }
 }
 
@@ -512,41 +646,36 @@ async function cargarRetiros() {
 
 // ================== SUBIR DOCUMENTO DIGITAL ==================
 async function subirDigital(idDocumento) {
-    const input = document.getElementById(`file-doc-${idDocumento}`);
+    const input = document.getElementById("file-doc-" + idDocumento);
+
     if (!input || !input.files || input.files.length === 0) {
-        alert("Selecciona un archivo digital para subir.");
+        mostrarMensajeGlobal("Selecciona un archivo digital para subir.", "error");
         return;
     }
 
     const archivo = input.files[0];
-    const nombrePersona = prompt(
-        "Nombre de la persona que sube el archivo digital:",
-        "Hugo Crocco"
-    ) || "Sistema";
-
     const formData = new FormData();
-    formData.append("file", archivo);
-    formData.append("nombrePersona", nombrePersona);
+    formData.append("archivo", archivo);
 
     try {
-        const resp = await fetch(BASE_PATH + `/api/documentos/${idDocumento}/digital`, {
+        const resp = await fetch(BASE_PATH + `/api/documentos/${idDocumento}/subir-digital`, {
             method: "POST",
             body: formData
         });
 
         if (!resp.ok) {
             const txt = await resp.text();
-            console.error("Error al subir digital:", txt);
-            alert("Error al subir el archivo digital.");
+            console.error("Error al subir archivo digital (status", resp.status, "):", txt);
+            mostrarMensajeGlobal("Error al subir el archivo digital.", "error");
             return;
         }
 
-        alert("Archivo digital subido correctamente.");
+        mostrarMensajeGlobal("Archivo digital subido correctamente.", "ok");
         input.value = "";
         await cargarDocumentos();
     } catch (err) {
         console.error(err);
-        alert("Error de conexión con el servidor al subir el archivo digital.");
+        mostrarMensajeGlobal("Error de conexión con el servidor al subir el archivo digital.", "error");
     }
 }
 
@@ -567,7 +696,7 @@ async function descargarDigital(idDocumento) {
         if (!resp.ok) {
             const txt = await resp.text();
             console.error("Error al descargar digital:", txt);
-            alert("Error al descargar el archivo digital.");
+            mostrarMensajeGlobal("Error al descargar el archivo digital.", "error");
             return;
         }
 
@@ -579,7 +708,7 @@ async function descargarDigital(idDocumento) {
 
     } catch (err) {
         console.error(err);
-        alert("Error de conexión con el servidor al descargar el archivo digital.");
+        mostrarMensajeGlobal("Error de conexión con el servidor al descargar el archivo digital.", "error");
     }
 }
 
@@ -587,7 +716,7 @@ async function descargarDigital(idDocumento) {
 async function retirarMultiple() {
     const ids = Array.from(carritoDocumentos);
     if (ids.length === 0) {
-        alert("Selecciona al menos un documento para retirar (carrito vacío).");
+        mostrarMensajeGlobal("Selecciona al menos un documento para retirar (carrito vacío).", "error");
         return;
     }
 
@@ -598,8 +727,8 @@ async function retirarMultiple() {
     if (!motivo) return;
 
     const body = {
-        idsDocumento: ids,          // nombre más común en DTOs
-        documentos: ids,           // compatibilidad con la versión anterior
+        idsDocumento: ids,   // nombre más común en DTOs
+        documentos: ids,     // compatibilidad con la versión anterior
         nombrePersona,
         motivo
     };
@@ -614,14 +743,15 @@ async function retirarMultiple() {
         if (!resp.ok) {
             const txt = await resp.text();
             console.error("Error al generar voucher múltiple (status", resp.status, "):", txt);
-            alert("Error al generar el voucher múltiple.");
+            mostrarMensajeGlobal("Error al generar el voucher múltiple.", "error");
             return;
         }
 
         const blob = await resp.blob();
         const url = URL.createObjectURL(blob);
 
-        abrirVisor(url, "voucher-multiple.pdf", "Voucher múltiple de retiro");
+        abrirVisor(url, "voucher-múltiple.pdf", "Voucher múltiple de retiro");
+        mostrarMensajeGlobal(`Voucher múltiple generado para ${ids.length} documento(s).`, "ok");
 
         carritoDocumentos.clear();
         const checks = document.querySelectorAll("#documentosContainer .chk-doc");
@@ -632,7 +762,7 @@ async function retirarMultiple() {
         await cargarRetiros();
     } catch (err) {
         console.error(err);
-        alert("Error de conexión con el servidor al generar el voucher múltiple.");
+        mostrarMensajeGlobal("Error de conexión con el servidor al generar el voucher múltiple.", "error");
     }
 }
 
@@ -777,9 +907,41 @@ async function verHistorial(idDocumento) {
     }
 }
 
+// ================== VER TODOS / VER SOLO PRIMEROS ==================
+function verTodosLosDocumentos() {
+    mostrandoSoloPrimeros = false;
+    renderTablaDocumentos(listaDocumentosCompleta);
+}
+
+function verSoloPrimeros() {
+    mostrandoSoloPrimeros = true;
+    renderTablaDocumentos(listaDocumentosCompleta);
+}
+
 // ================== INICIO ==================
 window.addEventListener("DOMContentLoaded", () => {
-    // Cargar datos
+    console.log(">>> DOMContentLoaded: inicializando app documental");
+
+    // Mostrar usuario actual en el header (si existe el elemento)
+    const spanUsuario = document.getElementById("nombreUsuario");
+    if (spanUsuario) {
+        fetch(BASE_PATH + "/api/usuario-actual")
+            .then(resp => {
+                if (!resp.ok) {
+                    throw new Error("No se pudo obtener el usuario actual");
+                }
+                return resp.text();
+            })
+            .then(nombre => {
+                spanUsuario.textContent = nombre || "desconocido";
+            })
+            .catch(err => {
+                console.error("Error al cargar usuario actual:", err);
+                spanUsuario.textContent = "desconocido";
+            });
+    }
+
+    // Cargar datos principales
     cargarDocumentos();
     cargarRetiros();
 

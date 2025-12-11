@@ -10,10 +10,17 @@
 <header>
     <h1>Sistema de Gestión Documental Técnico</h1>
     <p>BT Puma · Humboldt · Control de manuales, planos y certificados</p>
+    <div id="headerUsuario" style="text-align:right; padding:8px; font-size:0.9rem;">
+    Usuario: <span id="nombreUsuario">Cargando...</span>
+    <a href="/logout" style="margin-left:10px; color:red; text-decoration:none;">
+        Cerrar sesión
+    </a>
+</div>
 </header>
 
 <div class="page">
-
+    <!-- Mensaje global de la aplicación -->
+    <div id="mensajeGlobal" class="mensaje-global" style="display:none;"></div>
     <!-- FILA SUPERIOR: DEVOLVER + BUSCAR -->
     <div class="grid">
 
@@ -71,6 +78,17 @@
         </section>
     </div>
 
+    <!-- RESUMEN DE INVENTARIO -->
+    <section class="card">
+        <h2>Resumen de inventario</h2>
+        <p class="sub">
+            Vista rápida del inventario técnico de la bodega (BT Puma · Humboldt).
+        </p>
+        <div id="resumenInventario" class="resumen-grid">
+            <!-- Se completará dinámicamente desde app.js -->
+        </div>
+    </section>
+
     <!-- LISTA DE DOCUMENTOS -->
     <section class="card">
         <h2>Lista de documentos</h2>
@@ -95,6 +113,6 @@
 </div>
 
 <!-- Aquí cargas TODO el JavaScript -->
-<script src="js/app.js"></script>
+<script src="/js/app.js"></script>
 </body>
 </html>
