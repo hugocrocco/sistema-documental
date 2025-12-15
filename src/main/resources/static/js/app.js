@@ -4,6 +4,25 @@ console.log(">>> app.js SE EJECUTÓ");
 
 const BASE_PATH = ""; // mismo backend (Spring Boot en localhost:8080)
 
+// Helper para construir URLs del backend (evita errores de rutas tipo /documentos)
+function apiUrl(path) {
+    const p = (path || "").startsWith("/") ? path : "/" + (path || "");
+    // BASE_PATH normalmente es "" (mismo host). Si algún día usas subpath, seguirá funcionando.
+    return (BASE_PATH + "/api" + p).replace(/\/\/+/g, "/");
+}
+
+async function fetchJson(url, options = {}) {
+    console.log("[fetch]", url, options.method || "GET");
+    const resp = await fetch(url, options);
+    if (!resp.ok) {
+        let detalle = "";
+        try { detalle = await resp.text(); } catch (e) {}
+        console.error("[fetch] ERROR", resp.status, url, detalle);
+        throw new Error(`HTTP ${resp.status} ${url}`);
+    }
+    return resp.json();
+}
+
 // ========== CARRITO DE DOCUMENTOS ==========
 let carritoDocumentos = new Set();
 
@@ -473,19 +492,15 @@ async function cargarDocumentos() {
     cont.innerHTML = "Cargando documentos...";
 
     try {
-        const resp = await fetch(BASE_PATH + "/api/documentos");
-        if (!resp.ok) {
-            cont.innerHTML = "<p class='texto-sin-registros'>Error al cargar documentos.</p>";
-            return;
-        }
+        const url = apiUrl("/documentos");
+        const data = await fetchJson(url);
 
-        const data = await resp.json();
-        documentosOriginales = data;
+        documentosOriginales = Array.isArray(data) ? data : [];
         mostrandoSoloPrimeros = true;
         aplicarFiltrosYRender();
     } catch (err) {
         console.error(err);
-        cont.innerHTML = "<p class='texto-sin-registros'>Error de conexión con el servidor.</p>";
+        cont.innerHTML = "<p class='texto-sin-registros'>No se pudo cargar la lista. Revisa consola (F12) y Network.</p>";
     }
 }
 
@@ -505,15 +520,10 @@ async function buscarDocumentos() {
     cont.innerHTML = "Buscando documentos...";
 
     try {
-        const resp = await fetch(BASE_PATH + "/api/documentos/buscar?texto=" + encodeURIComponent(texto));
-        if (!resp.ok) {
-            cont.innerHTML = "<p class='texto-sin-registros'>Error al buscar documentos.</p>";
-            return;
-        }
+        const url = apiUrl("/documentos/buscar?texto=" + encodeURIComponent(texto));
+        const data = await fetchJson(url);
 
-        const data = await resp.json();
-
-        documentosOriginales = data;
+        documentosOriginales = Array.isArray(data) ? data : [];
 
         if (data.length === 0) {
             cont.innerHTML = "<p class='texto-sin-registros'>No se encontraron documentos para ese criterio.</p>";
@@ -543,7 +553,7 @@ async function generarVoucherDesdeUI(idDocumento) {
             motivo: motivo
         };
 
-        const resp = await fetch(BASE_PATH + "/api/documentos/" + idDocumento + "/voucher", {
+        const resp = await fetch(apiUrl("/documentos/" + idDocumento + "/voucher"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body)
@@ -593,7 +603,7 @@ async function devolverDocumento() {
     }
 
     try {
-        const resp = await fetch(BASE_PATH + "/api/retiros/devolver?voucher=" + encodeURIComponent(codigo), {
+        const resp = await fetch(apiUrl("/retiros/devolver?voucher=" + encodeURIComponent(codigo)), {
             method: "PUT"
         });
 
@@ -630,7 +640,7 @@ async function cargarRetiros() {
     cont.innerHTML = "Cargando retiros...";
 
     try {
-        const resp = await fetch(BASE_PATH + "/api/retiros");
+        const resp = await fetch(apiUrl("/retiros"));
         if (!resp.ok) {
             cont.innerHTML = "<p class='texto-sin-registros'>Error al cargar retiros.</p>";
             return;
@@ -655,10 +665,10 @@ async function subirDigital(idDocumento) {
 
     const archivo = input.files[0];
     const formData = new FormData();
-    formData.append("archivo", archivo);
+    formData.append("file", archivo);
 
     try {
-        const resp = await fetch(BASE_PATH + `/api/documentos/${idDocumento}/subir-digital`, {
+        const resp = await fetch(apiUrl(`/documentos/${idDocumento}/digital`), {
             method: "POST",
             body: formData
         });
@@ -688,8 +698,7 @@ async function descargarDigital(idDocumento) {
 
     try {
         const resp = await fetch(
-            BASE_PATH + `/api/documentos/${idDocumento}/descargar?nombrePersona=` +
-            encodeURIComponent(nombrePersona),
+            apiUrl(`/documentos/${idDocumento}/descargar?nombrePersona=`) + encodeURIComponent(nombrePersona),
             { method: "GET" }
         );
 
@@ -734,7 +743,7 @@ async function retirarMultiple() {
     };
 
     try {
-        const resp = await fetch(BASE_PATH + "/api/documentos/voucher-multiple", {
+        const resp = await fetch(apiUrl("/documentos/voucher-multiple"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body)
@@ -815,7 +824,7 @@ async function verHistorial(idDocumento) {
     cont.innerHTML = "Cargando historial...";
 
     try {
-        const resp = await fetch(BASE_PATH + `/api/historial/documentos/${idDocumento}`);
+        const resp = await fetch(apiUrl(`/historial/documentos/${idDocumento}`));
         if (!resp.ok) {
             const txt = await resp.text();
             console.error("Error al obtener historial:", txt);
@@ -925,7 +934,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // Mostrar usuario actual en el header (si existe el elemento)
     const spanUsuario = document.getElementById("nombreUsuario");
     if (spanUsuario) {
-        fetch(BASE_PATH + "/api/usuario-actual")
+        fetch(apiUrl("/usuario-actual"))
             .then(resp => {
                 if (!resp.ok) {
                     throw new Error("No se pudo obtener el usuario actual");

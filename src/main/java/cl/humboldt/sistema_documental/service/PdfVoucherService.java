@@ -156,14 +156,15 @@ public class PdfVoucherService {
             pdf.add(Chunk.NEWLINE);
 
             // Tabla con los documentos y su código de devolución
-            // Código doc., Nombre, Barco, Estado, Código devolución
-            PdfPTable tabla = new PdfPTable(5);
+            // Código doc., Nombre, Ubicación Física, Barco, Estado, Código devolución
+            PdfPTable tabla = new PdfPTable(6);
             tabla.setWidthPercentage(100);
-            tabla.setWidths(new float[]{16, 30, 20, 14, 20});
+            tabla.setWidths(new float[]{14, 28, 28, 16, 12, 18});
 
             Font headerFont = new Font(Font.FontFamily.HELVETICA, 9, Font.BOLD);
             tabla.addCell(new Phrase("Código doc.", headerFont));
             tabla.addCell(new Phrase("Nombre documento", headerFont));
+            tabla.addCell(new Phrase("Ubicación Física", headerFont));
             tabla.addCell(new Phrase("Barco/Sistema", headerFont));
             tabla.addCell(new Phrase("Estado", headerFont));
             tabla.addCell(new Phrase("Código devolución", headerFont));
@@ -173,12 +174,14 @@ public class PdfVoucherService {
 
                 String codigoDoc = (doc != null) ? nullSafe(doc.getCodigo()) : "";
                 String nombreDoc = (doc != null) ? nullSafe(doc.getNombre()) : "";
+                String ubicacion = (doc != null) ? nullSafe(doc.getUbicacion()) : "";
                 String barco = (doc != null) ? nullSafe(doc.getBarco()) : "";
                 String estado = nullSafe(retiro.getEstado() != null ? retiro.getEstado() : "RETIRADO");
                 String codigoDevolucion = nullSafe(retiro.getCodigoVoucher());
 
                 tabla.addCell(new Phrase(codigoDoc, normal));
                 tabla.addCell(new Phrase(nombreDoc, normal));
+                tabla.addCell(new Phrase(ubicacion, normal));
                 tabla.addCell(new Phrase(barco, normal));
                 tabla.addCell(new Phrase(estado, normal));
                 tabla.addCell(new Phrase(codigoDevolucion, normal));
